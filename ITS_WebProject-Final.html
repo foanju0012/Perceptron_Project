@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>L vs T Perceptron</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background: linear-gradient(to right, #1e3c72, #2a5298);
+            color: white;
+        }
+
+        .container {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            display: inline-block;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin: auto;
+        }
+
+        td {
+            width: 50px;
+            height: 50px;
+            border: 1px solid white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        td:hover {
+            background-color: rgba(255,255,255,0.2);
+        }
+
+        .on {
+            background-color: #00ffcc;
+            box-shadow: 0 0 10px #00ffcc;
+        }
+
+        button {
+            padding: 10px 18px;
+            margin: 8px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        #predict {
+            background-color: #28a745;
+            color: white;
+        }
+
+        #reset {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        #output {
+            margin-top: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        #vector {
+            font-size: 12px;
+            margin-top: 8px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>Perceptron Device (L vs T)</h2>
+
+<div class="container">
+
+<p>Turn on pixels to draw a letter</p>
+
+<table id="grid"></table>
+
+<br>
+
+<button id="predict">Predict</button>
+<button id="reset">Reset</button>
+
+<p id="output">Waiting for input...</p>
+<p id="vector"></p>
+
+</div>
+
+<script>
+
+// -----------------------------
+// ✅ FIXED WEIGHTS + BIAS
+// -----------------------------
+let weights = [
+    -1, -1, -1, -1,
+     2, -2,  2,  2,
+     2, -2,  2,  2,
+     2,  1,  1,  1
+];
+
+let bias = -1;
+
+
+// activation
+function activation(z){
+    return z >= 0 ? 1 : -1;
+}
+
+
+// dot product
+function dot(a, b){
+    let total = 0;
+    for(let i = 0; i < a.length; i++){
+        total += a[i] * b[i];
+    }
+    return total;
+}
+
+
+// predict
+function predict(x){
+    let z = dot(x, weights) + bias;
+    return activation(z);
+}
+
+
+// create grid
+let table = document.getElementById("grid");
+
+for(let i = 0; i < 4; i++){
+
+    let row = document.createElement("tr");
+
+    for(let j = 0; j < 4; j++){
+
+        let cell = document.createElement("td");
+
+        cell.dataset.value = 0;
+
+        cell.onclick = function(){
+
+            if(parseInt(cell.dataset.value) === 0){
+                cell.dataset.value = 1;
+                cell.classList.add("on");
+            } else {
+                cell.dataset.value = 0;
+                cell.classList.remove("on");
+            }
+
+            updateVector();
+        };
+
+        row.appendChild(cell);
+    }
+
+    table.appendChild(row);
+}
+
+
+// show input vector
+function updateVector(){
+
+    let cells = document.querySelectorAll("td");
+    let arr = [];
+
+    cells.forEach(cell => {
+        arr.push(parseInt(cell.dataset.value));
+    });
+
+    document.getElementById("vector").innerText =
+        "[" + arr.join(", ") + "]";
+}
+
+
+// predict button
+document.getElementById("predict").onclick = function(){
+
+    let inputs = [];
+
+    let cells = document.querySelectorAll("td");
+
+    cells.forEach(cell => {
+        inputs.push(parseInt(cell.dataset.value));
+    });
+
+    let result = predict(inputs);
+
+    if(result === 1){
+        document.getElementById("output").innerText = "Prediction: T";
+        document.getElementById("output").style.color = "#00ffcc";
+    } else {
+        document.getElementById("output").innerText = "Prediction: L";
+        document.getElementById("output").style.color = "#66ccff";
+    }
+};
+
+
+// reset
+document.getElementById("reset").onclick = function(){
+
+    let cells = document.querySelectorAll("td");
+
+    cells.forEach(cell => {
+        cell.dataset.value = 0;
+        cell.classList.remove("on");
+    });
+
+    document.getElementById("output").innerText = "Cleared";
+    document.getElementById("output").style.color = "white";
+    document.getElementById("vector").innerText = "";
+};
+
+</script>
+
+</body>
+</html>
